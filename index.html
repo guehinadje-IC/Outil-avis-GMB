@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assistant Avis Google — Ivory Consulting</title>
+<style>
+  :root{
+    --bg:#0E1116;--panel:#161B22;--panel2:#1C2230;--ink:#F5F1E8;--muted:#A9B0BD;
+    --gold:#D4AF37;--gold2:#B8893A;--line:#2A313D;--green:#3FB67A;--amber:#E0A93B;
+    --red:#E0594B;--blue:#5AA9E6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1a2030 0,var(--bg) 60%);
+    color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;min-height:100vh}
+  .wrap{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+  header{text-align:center;margin-bottom:30px}
+  .logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:.04em;
+    color:var(--gold);border:1px solid var(--gold2);border-radius:30px;padding:7px 16px}
+  h1{font-size:30px;margin:18px 0 6px;font-weight:800}
+  .sub{color:var(--muted);font-size:15px;margin:0}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+  label{display:block;font-size:13px;color:var(--muted);font-weight:600;margin:0 0 7px;text-transform:uppercase;letter-spacing:.05em}
+  textarea,input{width:100%;background:#0B0E13;border:1px solid var(--line);border-radius:10px;color:var(--ink);
+    padding:13px 14px;font-size:15px;font-family:inherit;resize:vertical}
+  textarea:focus,input:focus{outline:none;border-color:var(--gold)}
+  .row{display:flex;gap:16px;flex-wrap:wrap}
+  .row > div{flex:1;min-width:200px}
+  .stars{display:flex;gap:6px;font-size:30px;cursor:pointer;user-select:none}
+  .stars span{color:#3a4252;transition:transform .1s}
+  .stars span.on{color:var(--gold)}
+  .stars span:hover{transform:scale(1.15)}
+  .gen{margin-top:18px;width:100%;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#1a1206;border:none;
+    border-radius:12px;padding:16px;font-size:17px;font-weight:800;cursor:pointer;letter-spacing:.02em}
+  .gen:active{transform:scale(.99)}
+  .gen:disabled{opacity:.5;cursor:not-allowed}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:6px 14px;border-radius:20px;margin-bottom:14px}
+  .b-pos{background:rgba(63,182,122,.14);color:var(--green);border:1px solid var(--green)}
+  .b-neu{background:rgba(224,169,59,.14);color:var(--amber);border:1px solid var(--amber)}
+  .b-neg{background:rgba(224,89,75,.14);color:var(--red);border:1px solid var(--red)}
+  .b-sc{background:rgba(90,169,230,.14);color:var(--blue);border:1px solid var(--blue)}
+  .out{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;position:relative}
+  .out .vtitle{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+  .reco{position:absolute;top:14px;right:14px;font-size:11px;font-weight:700;color:var(--green);
+    background:rgba(63,182,122,.12);border:1px solid var(--green);border-radius:20px;padding:3px 10px}
+  .resp{white-space:pre-wrap;font-size:15.5px;line-height:1.6}
+  .acts{display:flex;gap:8px;margin-top:14px}
+  .btn{background:var(--gold);color:#1a1206;border:none;border-radius:8px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .btn.ghost:hover{color:var(--ink);border-color:var(--gold)}
+  .btn:active{transform:scale(.97)}
+  .meta{font-size:12.5px;color:var(--muted);margin-top:8px}
+  .meta b{color:var(--gold)}
+  details{margin-top:8px}
+  summary{cursor:pointer;color:var(--muted);font-size:13px}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+  #output{display:none;margin-top:24px}
+  .divider{height:1px;background:var(--line);margin:8px 0 20px}
+  .tiny{font-size:12px;color:var(--muted);text-align:center;margin-top:30px}
+  a{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🧠 IVORY CONSULTING · Assistant Avis Google</div>
+    <h1>Répondez à vos avis en 10 secondes</h1>
+    <p class="sub">Collez l'avis → l'outil le classe et génère 2 réponses dans votre ton, prêtes à publier. 100% local, aucune donnée envoyée.</p>
+  </header>
+
+  <div class="panel">
+    <div class="row" style="margin-bottom:16px">
+      <div style="flex:0 0 auto">
+        <label>Note de l'avis</label>
+        <div class="stars" id="stars">
+          <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+        </div>
+      </div>
+      <div>
+        <label>Prénom du client (optionnel)</label>
+        <input id="name" placeholder="Ex : Christian">
+      </div>
+    </div>
+    <label>Texte de l'avis</label>
+    <textarea id="review" rows="5" placeholder="Collez ici le texte de l'avis Google… (laissez vide si l'avis est une note seule, sans commentaire)"></textarea>
+    <div class="hint">Astuce : sélectionnez d'abord la note en étoiles — elle guide la tonalité de la réponse.</div>
+    <button class="gen" id="genBtn">✦ Générer mes réponses</button>
+  </div>
+
+  <div id="output">
+    <div id="classif"></div>
+    <div id="resA" class="out">
+      <span class="reco" id="recoA" style="display:none">★ Recommandée</span>
+      <div class="vtitle">Variante A</div>
+      <div class="resp" id="textA"></div>
+      <div class="acts">
+        <button class="btn" onclick="cp('textA',this)">📋 Copier</button>
+        <button class="btn ghost" onclick="regen()">↻ Autre version</button>
+      </div>
+    </div>
+    <div id="resB" class="out">
+      <span class="reco" id="recoB" style="display:none">★ Recommandée</span>
+      <div class="vtitle">Variante B</div>
+      <div class="resp" id="textB"></div>
+      <div class="acts">
+        <button class="btn" onclick="cp('textB',this)">📋 Copier</button>
+      </div>
+    </div>
+    <div class="meta" id="meta"></div>
+  </div>
+
+  <div class="divider"></div>
+  <details>
+    <summary>⚙️ Personnaliser le ton, la signature et les mots-clés SEO</summary>
+    <div class="panel" style="margin-top:12px">
+      <label>Signature</label>
+      <input id="sig" value="— Nadjé | Ivory Consulting">
+      <label style="margin-top:14px">Contact à donner dans les avis neutres/négatifs</label>
+      <input id="contact" value="guehinadje@ivoryconsulting.fr">
+      <p class="hint">Les mots-clés SEO locaux tournent automatiquement (« neuromanagement en Guadeloupe », « QVCT aux Antilles », « ateliers cognitifs en Guadeloupe »…) pour ne jamais paraître répétitif.</p>
+    </div>
+  </details>
+
+  <p class="tiny">Outil interne Ivory Consulting · fonctionne hors-ligne dans votre navigateur · enregistrez cette page en favori.<br>
+  Après publication, l'avis répondu compte pour votre SEO local. Objectif : 100% des avis répondus sous 48h.</p>
+</div>
+
+<script>
+/* ---------- état ---------- */
+var rating = 0;
+document.querySelectorAll('#stars span').forEach(function(s){
+  s.addEventListener('click',function(){
+    rating = parseInt(s.dataset.v);
+    paintStars();
+  });
+});
+function paintStars(){
+  document.querySelectorAll('#stars span').forEach(function(s){
+    s.classList.toggle('on', parseInt(s.dataset.v)<=rating);
+  });
+}
+
+/* ---------- banques de mots-clés SEO ---------- */
+var SEO = [
+  "neuromanagement en Guadeloupe",
+  "QVCT en Guadeloupe",
+  "ateliers cognitifs en Guadeloupe",
+  "accompagnement des équipes en Guadeloupe",
+  "neurosciences appliquées au management aux Antilles",
+  "QVCT et neuromanagement aux Antilles"
+];
+function pickSEO(i){ return SEO[i % SEO.length]; }
+
+/* ---------- détection de thème dans le commentaire ---------- */
+var THEMES = [
+  {k:["atelier","ateliers","séance","seance"], t:"l'atelier"},
+  {k:["formation","formé","forme","apprentissage","mémoire","memoire"], t:"la formation"},
+  {k:["stress","pression","cortisol"], t:"la gestion du stress"},
+  {k:["communication","échange","echange","dialogue"], t:"la communication"},
+  {k:["équipe","equipe","cohésion","cohesion","collègue","collegue"], t:"la cohésion d'équipe"},
+  {k:["écoute","ecoute","bienveillant","bienveillance","accessible","clair","claire"], t:"l'écoute et la clarté"},
+  {k:["décision","decision"], t:"la prise de décision"},
+  {k:["absentéisme","absenteisme","turnover","turn-over"], t:"vos enjeux RH"}
+];
+function detectTheme(txt){
+  var l = txt.toLowerCase();
+  for(var i=0;i<THEMES.length;i++){
+    for(var j=0;j<THEMES[i].k.length;j++){
+      if(l.indexOf(THEMES[i].k[j])>-1) return THEMES[i].t;
+    }
+  }
+  return null;
+}
+
+/* ---------- détection sentiment si pas de note ---------- */
+function inferRating(txt){
+  var l=txt.toLowerCase();
+  var neg=["déçu","decu","nul","mauvais","médiocre","mediocre","problème","probleme","jamais","honteux","arnaque","pire","insatisfait","décevant","decevant"];
+  var pos=["merci","excellent","parfait","génial","genial","super","top","recommande","bravo","qualité","qualite","enrichissant","bienveillant","clair"];
+  var ns=0,ps=0;
+  neg.forEach(function(w){if(l.indexOf(w)>-1)ns++});
+  pos.forEach(function(w){if(l.indexOf(w)>-1)ps++});
+  if(ns>ps) return 2;
+  if(ps>0) return 5;
+  return 4;
+}
+
+/* ---------- classification ---------- */
+function classify(stars, txt){
+  var hasText = txt.trim().length>3;
+  var r = stars;
+  if(r===0) r = hasText ? inferRating(txt) : 5;
+  if(!hasText && r>=4) return {cat:"SC", r:r};      // étoiles seules
+  if(r>=4) return {cat:"POS", r:r};
+  if(r===3) return {cat:"NEU", r:r};
+  return {cat:"NEG", r:r};
+}
+
+/* ---------- générateurs (2 variantes, plusieurs formulations) ---------- */
+function rnd(arr,seed){ return arr[seed % arr.length]; }
+var spin = 0; // pour régénérer
+
+function genPositive(name, theme, seedBase){
+  var n = name ? name : "";
+  var hi = n ? n+", " : "";
+  var seo1 = pickSEO(seedBase), seo2 = pickSEO(seedBase+1);
+  var themeBit = theme ? " sur "+theme : "";
+  var openersA = [
+    "Merci "+(n||"")+" pour ce retour qui fait vraiment plaisir 🙏🏿",
+    "Quel beau retour, merci "+(n||"infiniment")+" 🙏🏿",
+    "Merci "+(n||"")+", ce message me touche sincèrement 🙏🏿"
+  ];
+  var midA = [
+    "C'est exactement pour ça que je fais ce métier : accompagner les entreprises de Guadeloupe vers des résultats concrets, pas juste de la théorie.",
+    "Votre ressenti"+themeBit+" confirme tout l'intérêt des "+seo1+" : du concret, vécu en direct, et des effets durables.",
+    "Faire vivre l'expérience"+themeBit+" et voir le déclic se produire, c'est toute la valeur du "+seo1+"."
+  ];
+  var ctaA = [
+    "Si des collègues ou partenaires cherchent à apaiser leurs équipes, parlez-leur d'Ivory Consulting — ça compte énormément.",
+    "N'hésitez pas à recommander Ivory Consulting autour de vous : chaque recommandation aide d'autres dirigeants à franchir le pas.",
+    "Au plaisir de continuer le chemin ensemble — et merci d'en parler autour de vous si l'occasion se présente."
+  ];
+  var A = openersA[seedBase%3]+"\n"+midA[seedBase%3]+"\n"+ctaA[seedBase%3]+"\n"+SIG();
+
+  var openersB = [
+    "Merci pour ta confiance "+(n||"")+" 🙏🏿",
+    "Un grand merci "+(n||"")+" 🙏🏿",
+    "Merci beaucoup "+(n||"")+" pour ce mot 🙏🏿"
+  ];
+  var midB = [
+    "Heureux que l'accompagnement"+themeBit+" ait répondu à vos attentes.",
+    "Ravi que "+(theme||"cette expérience")+" vous ait marqué positivement.",
+    "Content que le "+seo2+" vous ait apporté du concret."
+  ];
+  var ctaB = [
+    "Si vous avez l'occasion, une recommandation autour de vous compte énormément. À très vite !",
+    "À bientôt — et merci d'avance si vous parlez d'Ivory Consulting autour de vous.",
+    "Au plaisir de vous revoir lors d'un prochain atelier !"
+  ];
+  var B = openersB[(seedBase+1)%3]+"\n"+midB[(seedBase+1)%3]+" "+ctaB[(seedBase+1)%3]+"\n"+SIG();
+
+  return {A:A,B:B,reco:"A", note:"Variante A si l'avis est détaillé, B si court."};
+}
+
+function genNeutral(name, theme, seedBase){
+  var n=name?name:"";
+  var seo=pickSEO(seedBase);
+  var themeBit = theme? " concernant "+theme : "";
+  var A = "Merci "+(n?n+" ":"")+"d'avoir pris le temps de laisser un avis, ça m'aide vraiment à progresser.\n"
+        + "Je note votre retour"+themeBit+" et je suis sincèrement ouvert à en discuter — votre satisfaction est une priorité dans ma démarche de "+seo+".\n"
+        + "N'hésitez pas à me contacter directement à "+CONTACT()+" pour qu'on échange et que je voie ce qui aurait pu être mieux.\n"
+        + SIG();
+  var B = "Merci "+(n?n+" ":"")+"pour ce retour honnête 🙏🏿\n"
+        + "Je veux comprendre ce qui vous a laissé sur votre faim. Écrivez-moi à "+CONTACT()+", j'y accorde une vraie attention.\n"
+        + "Votre avis fait avancer mon accompagnement en "+pickSEO(seedBase+2)+".\n"
+        + SIG();
+  return {A:A,B:B,reco:"A", note:"Réponse d'ouverture : on remercie, on ne se justifie pas, on propose l'échange."};
+}
+
+function genNegative(name, theme, seedBase){
+  var n=name?name:"";
+  var A = "Merci "+(n?n+" ":"")+"pour votre retour, même difficile à lire. Il est précieux pour progresser.\n"
+        + "Ce que vous décrivez ne correspond pas à ce que je veux porter chez Ivory Consulting, et je le prends au sérieux.\n"
+        + "Je vous invite à me contacter directement à "+CONTACT()+" pour qu'on trouve ensemble une solution concrète.\n"
+        + SIG();
+  var B = "Merci "+(n?n+" ":"")+"d'avoir partagé votre ressenti. Je suis sincèrement désolé que l'expérience n'ait pas été à la hauteur.\n"
+        + "Je tiens à comprendre et à corriger ce qui doit l'être. Pouvez-vous m'écrire à "+CONTACT()+" ? Je m'engage à vous répondre personnellement.\n"
+        + SIG();
+  return {A:A,B:B,reco:"A", note:"Pro, responsable, jamais sur la défensive. On déplace la suite hors ligne."};
+}
+
+function genSilent(name, seedBase){
+  var n=name?name:"";
+  var seo=pickSEO(seedBase);
+  var A = "Merci pour votre note "+(n?n+" ":"")+"🙏🏿\n"
+        + "Si vous souhaitez partager ce qui vous a marqué — positif ou à améliorer — ça aide beaucoup d'autres dirigeants en Guadeloupe à se projeter. À bientôt !\n"
+        + SIG();
+  var B = "Merci "+(n?n+" ":"")+"pour ces étoiles 🙏🏿\n"
+        + "Un petit mot sur votre expérience"+ " serait précieux et renforce la confiance autour du "+seo+". Au plaisir d'échanger !\n"
+        + SIG();
+  return {A:A,B:B,reco:"A", note:"Étoiles seules : on remercie et on invite, en douceur, à laisser un mot."};
+}
+
+function SIG(){ return (document.getElementById('sig').value||"— Nadjé | Ivory Consulting"); }
+function CONTACT(){ return (document.getElementById('contact').value||"guehinadje@ivoryconsulting.fr"); }
+
+/* ---------- rendu ---------- */
+var lastInput=null;
+function run(){
+  var txt=document.getElementById('review').value;
+  var name=document.getElementById('name').value.trim();
+  lastInput={txt:txt,name:name};
+  var c=classify(rating,txt);
+  var theme=detectTheme(txt);
+  var seed = spin + name.length + txt.length;
+  var res, label, cls;
+  if(c.cat==="POS"){res=genPositive(name,theme,seed);label="Avis positif "+c.r+"★";cls="b-pos";}
+  else if(c.cat==="NEU"){res=genNeutral(name,theme,seed);label="Avis neutre "+c.r+"★";cls="b-neu";}
+  else if(c.cat==="NEG"){res=genNegative(name,theme,seed);label="Avis négatif "+c.r+"★";cls="b-neg";}
+  else {res=genSilent(name,seed);label="Note seule (sans commentaire)";cls="b-sc";}
+
+  // nettoyage typographique : pas de double espace ni d'espace avant ponctuation/retour
+  function tidy(s){ return s.replace(/[ \t]{2,}/g,' ').replace(/ +\n/g,'\n').replace(/ +([,.])/g,'$1'); }
+  res.A = tidy(res.A); res.B = tidy(res.B);
+  document.getElementById('classif').innerHTML='<div class="badge '+cls+'">●&nbsp; '+label+'</div>';
+  document.getElementById('textA').textContent=res.A;
+  document.getElementById('textB').textContent=res.B;
+  document.getElementById('recoA').style.display = res.reco==="A"?"inline-block":"none";
+  document.getElementById('recoB').style.display = res.reco==="B"?"inline-block":"none";
+  var info = res.note + (theme? '  ·  Élément personnalisé détecté : <b>'+theme+'</b>':'  ·  Astuce : ajoutez le prénom pour personnaliser.');
+  document.getElementById('meta').innerHTML = '💡 '+info;
+  document.getElementById('output').style.display='block';
+  document.getElementById('output').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function regen(){ spin++; run(); }
+
+document.getElementById('genBtn').addEventListener('click',run);
+
+/* ---------- copier ---------- */
+function cp(id,btn){
+  var t=document.getElementById(id).textContent;
+  navigator.clipboard.writeText(t).then(function(){
+    var o=btn.innerText;btn.innerText="✓ Copié";setTimeout(function(){btn.innerText=o},1400);
+  });
+}
+</script>
+</body>
+</html>
